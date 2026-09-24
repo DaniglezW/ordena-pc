@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { HelpDialog, SiteFooter } from "../components/SiteInfo";
 import { Button } from "../components/ui";
 import { configSnapshot } from "../config/summary";
 import { validateConfig } from "../config/validate";
@@ -25,6 +26,7 @@ const PANELS = [
 
 export function Wizard() {
   const { step, steps, config, next, back, setStep } = useWizard();
+  const [helpOpen, setHelpOpen] = useState(false);
   const Panel = PANELS[step];
   const last = step === steps.length - 1;
   const errors = step > 0 ? validateConfig(config) : [];
@@ -47,7 +49,7 @@ export function Wizard() {
   }, [step]);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 pb-28 pt-7 sm:pt-10">
+    <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 pb-32 pt-7 sm:pt-10">
       <header className="mb-6 flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent text-white shadow-sm">
@@ -65,15 +67,24 @@ export function Wizard() {
             <h1 className="text-lg font-bold leading-tight">Organizador de Archivos</h1>
           </div>
         </div>
-        {step > 0 ? (
-          <p className="hidden max-w-44 text-right text-xs leading-relaxed text-muted sm:block">
-            {snapshot.sourceNames.slice(0, 2).join(" · ") || "Sin carpetas"}
-            {snapshot.sourceNames.length > 2 ? "…" : ""}
-            <span className="block text-ink/80">
-              {snapshot.categories.length} tipos · {snapshot.actionLabel}
-            </span>
-          </p>
-        ) : null}
+        <div className="flex flex-col items-end gap-2">
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            className="text-xs font-semibold text-accent hover:text-accent-dark"
+          >
+            Ayuda
+          </button>
+          {step > 0 ? (
+            <p className="hidden max-w-44 text-right text-xs leading-relaxed text-muted sm:block">
+              {snapshot.sourceNames.slice(0, 2).join(" · ") || "Sin carpetas"}
+              {snapshot.sourceNames.length > 2 ? "…" : ""}
+              <span className="block text-ink/80">
+                {snapshot.categories.length} tipos · {snapshot.actionLabel}
+              </span>
+            </p>
+          ) : null}
+        </div>
       </header>
 
       <div className="mb-6">
@@ -114,6 +125,9 @@ export function Wizard() {
       <main className="flex-1 rounded-[28px] border border-line bg-card/95 p-5 shadow-[0_16px_50px_-28px_rgba(15,60,50,0.35)] sm:p-8">
         <Panel />
       </main>
+
+      <SiteFooter onHelp={() => setHelpOpen(true)} />
+      <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
 
       <footer className="fixed inset-x-0 bottom-0 z-10 border-t border-line/80 bg-paper/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
